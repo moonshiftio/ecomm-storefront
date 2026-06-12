@@ -1,0 +1,158 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Hearth & Pine: warm cream paper, deep pine ink, terracotta ember accent. */
+  :root {
+    --background: 39 38% 95%;
+    --foreground: 158 24% 13%;
+
+    --card: 40 45% 98%;
+    --card-foreground: 158 24% 13%;
+
+    --popover: 40 45% 98%;
+    --popover-foreground: 158 24% 13%;
+
+    --primary: 158 28% 18%;
+    --primary-foreground: 40 45% 96%;
+
+    --secondary: 37 30% 88%;
+    --secondary-foreground: 158 24% 16%;
+
+    --muted: 38 28% 89%;
+    --muted-foreground: 30 12% 35%;
+
+    --accent: 24 45% 89%;
+    --accent-foreground: 18 50% 24%;
+
+    --destructive: 6 68% 42%;
+    --destructive-foreground: 40 45% 97%;
+
+    --border: 36 22% 82%;
+    --input: 36 22% 82%;
+    --ring: 158 28% 18%;
+
+    /* Brand accents */
+    --ember: 17 62% 40%;
+    --pine-deep: 158 28% 24%;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    /* Warm charcoal cabin-at-night, not blue-black. */
+    --background: 26 14% 9%;
+    --foreground: 38 30% 91%;
+    --card: 26 12% 12%;
+    --card-foreground: 38 30% 91%;
+    --popover: 26 12% 12%;
+    --popover-foreground: 38 30% 91%;
+    --primary: 38 38% 87%;
+    --primary-foreground: 26 16% 12%;
+    --secondary: 26 10% 19%;
+    --secondary-foreground: 38 30% 91%;
+    --muted: 26 10% 19%;
+    --muted-foreground: 35 16% 70%;
+    --accent: 22 18% 23%;
+    --accent-foreground: 35 35% 88%;
+    --destructive: 6 70% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 26 10% 17%;
+    --input: 26 12% 15%;
+    --ring: 38 38% 80%;
+
+    --ember: 19 70% 60%;
+    --pine-deep: 152 26% 68%;
+  }
+
+  /* Belt-and-braces: even though tailwind.config sets borderColor.DEFAULT to
+   * var(--border), pseudo-elements created by motion/portals can slip the
+   * preflight default through. Pin every element + ::before + ::after to the
+   * token so a bare `border` never falls back to currentColor (which would
+   * paint a dark-text border against the page background — the "harsh
+   * border" regression we keep seeing). */
+  *, ::before, ::after {
+    border-color: hsl(var(--border));
+  }
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings: "ss01", "cv01";
+  }
+
+  /* Typography wrap defaults — fix orphan words on every heading +
+   * widow/orphan lines in body copy without the agent having to remember.
+   * `text-wrap: balance` distributes a heading across its lines instead of
+   * leaving one word stranded on the last line. `text-wrap: pretty` does
+   * the same for paragraphs but biases toward filling each line (slower,
+   * so we only apply it to <p>, not every text node). Supported in all
+   * evergreen browsers; older browsers fall back to normal wrapping. */
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+  }
+  p, blockquote, figcaption {
+    text-wrap: pretty;
+  }
+
+  /* Hide the native spin buttons on <input type="number"> so the shadcn
+   * <Input type="number"> doesn't look like an OS-chrome picker. The form
+   * still increments via arrow keys; we just lose the tiny up/down chevrons
+   * that broke the aesthetic on every "every N days" / quantity input. */
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Same idea for native date/time inputs — agents are pushed toward the
+   * <Calendar> + <Popover> combo via the prompt, but if a native one slips
+   * through (or ships in scaffold-owned scaffold) at least neutralize the
+   * OS clock icon + spinner column so the field reads as theme-aware. */
+  input[type="date"]::-webkit-calendar-picker-indicator,
+  input[type="time"]::-webkit-calendar-picker-indicator,
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+    filter: invert(50%);
+    cursor: pointer;
+  }
+
+  /* Smoother hover transitions across the board. Tailwind's default
+   * `transition-colors` runs at 150ms (snappy / abrupt). Bumping to 250ms
+   * with an ease-out curve makes card/button/nav hover state changes feel
+   * intentional instead of instant-flash. Only applies to color-property
+   * transitions — opacity/transform fades stay at their declared duration. */
+  *,
+  *::before,
+  *::after {
+    transition-duration: 250ms;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+}
+
+/* Basket drawer motion. tailwindcss-animate is not installed in this
+ * starter, so the slide-over animates via plain keyframes hooked to the
+ * Radix data-state attribute. */
+@keyframes hp-drawer-in {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+@keyframes hp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+[data-hp-drawer][data-state="open"] {
+  animation: hp-drawer-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-hp-overlay][data-state="open"] {
+  animation: hp-fade-in 220ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-hp-drawer][data-state="open"],
+  [data-hp-overlay][data-state="open"] {
+    animation: none;
+  }
+}
